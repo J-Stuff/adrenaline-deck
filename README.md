@@ -1,19 +1,44 @@
-# Adrenaline Deck
+<p align="center">
+  <img src="com.jstuff.adrenaline-deck.sdPlugin/imgs/plugin/icon@2x.png" width="112" alt="">
+</p>
+
+<h1 align="center">Adrenaline Deck</h1>
+
+<p align="center">Control AMD Adrenaline recording from a Stream Deck, with no hotkeys and live status on the keys.</p>
+
+<p align="center">
+  <img src="docs/keys/record-recording.svg" width="80" alt="Record key while recording">
+  <img src="docs/keys/replay-on.svg" width="80" alt="Instant replay on">
+  <img src="docs/keys/save.svg" width="80" alt="Save instant replay">
+  <img src="docs/keys/screenshot.svg" width="80" alt="Screenshot">
+</p>
 
 A Stream Deck plugin that controls AMD Adrenaline's recording directly. It doesn't press your Adrenaline hotkeys; it talks to AMD's recording service the same way Adrenaline's own UI does. Keys show live status, including changes you make from Adrenaline or its hotkeys.
 
 Unofficial; not affiliated with AMD. Windows only.
 
-| Action | What it does | Key shows |
+## Actions
+
+| Action | Key | What it does |
 |---|---|---|
-| Record | Starts or stops a recording | Red, with elapsed time, while recording |
-| Instant Replay On/Off | Switches instant replay on or off | Teal when on, grey and struck through when off |
-| Save Instant Replay | Saves the replay buffer as a clip | Grey when instant replay is off (pressing then shows an alert) |
-| Screenshot | Takes a screenshot | — |
+| **Record** | <img src="docs/keys/record-idle.svg" width="64" alt="Idle">&nbsp;<img src="docs/keys/record-recording.svg" width="64" alt="Recording"> | Starts or stops a recording. While recording, the key turns red, the dot flashes and the time counts up, so a forgotten recording is hard to miss. |
+| **Instant Replay On/Off** | <img src="docs/keys/replay-on.svg" width="64" alt="On">&nbsp;<img src="docs/keys/replay-off.svg" width="64" alt="Off"> | Switches instant replay on (red) or off (grey). |
+| **Save Instant Replay** | <img src="docs/keys/save.svg" width="64" alt="Ready">&nbsp;<img src="docs/keys/save-off.svg" width="64" alt="Instant replay off"> | Saves the replay buffer as a clip. Struck through while instant replay is off; pressing it then shows an alert. |
+| **Screenshot** | <img src="docs/keys/screenshot.svg" width="64" alt="Screenshot"> | Takes a screenshot. |
+
+Key images are transparent, so they sit on whatever key colour you set in Stream Deck. The previews above are shown on black.
 
 A key shows an alert (⚠) if Adrenaline's recording service isn't running or doesn't accept the command.
 
 ## How it works
+
+```mermaid
+flowchart LR
+  SD[Stream Deck] <--> P[Adrenaline Deck plugin]
+  P -- "window messages<br>start, stop, save, toggle" --> S["AMD recording service<br>AMDRSServ.exe"]
+  S -- "shared memory<br>recording, elapsed time" --> P
+  G[("registry<br>instant replay setting")] --> P
+```
 
 Adrenaline's recording runs in `AMDRSServ.exe`. It has a hidden window, class `DVREventWindowClass`, title `AMD:DVR-CapturingWindow`. AMD's own command-line tool, `RSServCmd.exe` in the Adrenaline folder, sends it commands as `SendMessage(hwnd, WM_APP + n, 0, 0)`. This plugin sends the same messages. The service explicitly allows them from unelevated apps.
 
@@ -65,7 +90,7 @@ npm run status -- send saveInstantReplay  # send any command in DvrCommand
 
 ### Icons
 
-All images come from `scripts/icons.mjs`, so they share one style: an 8 px line on a dark key, with white for ready, red for live (recording or instant replay armed) and grey for off. Edit the script and run `npm run icons` to regenerate them. The plugin icon has to be a PNG; the script renders it with headless Firefox when Firefox is installed.
+All images come from `scripts/icons.mjs`, so they share one style: an 8 px line, every symbol centred, white for ready, red for record and live states, grey for off. Key images have transparent backgrounds, so they sit on whatever key colour you choose in Stream Deck. The script also writes `src/actions/record-frames.ts`, the flashing recording frames the plugin draws at runtime. It also writes the README previews in `docs/keys/`, which show each key on black. Edit the script and run `npm run icons` to regenerate everything. The plugin icon has to be a PNG; the script renders it with headless Firefox when Firefox is installed.
 
 ## If an Adrenaline update breaks it
 

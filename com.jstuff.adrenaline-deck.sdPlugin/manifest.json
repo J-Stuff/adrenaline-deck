@@ -27,19 +27,17 @@
 			"Name": "Record",
 			"UUID": "com.jstuff.adrenaline-deck.record",
 			"Icon": "imgs/actions/record/icon",
-			"Tooltip": "Start or stop recording. Shows the recording time.",
+			"Tooltip": "Start or stop recording. Flashes and shows the time while recording.",
 			"Controllers": [
 				"Keypad"
 			],
 			"DisableAutomaticStates": true,
 			"States": [
 				{
-					"Image": "imgs/actions/record/key-idle",
-					"TitleAlignment": "bottom"
+					"Image": "imgs/actions/record/key-idle"
 				},
 				{
-					"Image": "imgs/actions/record/key-recording",
-					"TitleAlignment": "bottom"
+					"Image": "imgs/actions/record/key-recording"
 				}
 			]
 		},
