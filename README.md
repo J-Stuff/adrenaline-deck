@@ -1,0 +1,81 @@
+# Adrenaline Deck
+
+A Stream Deck plugin that controls AMD Adrenaline's recording directly. It doesn't press your Adrenaline hotkeys; it talks to AMD's recording service the same way Adrenaline's own UI does. Keys show live status, including changes you make from Adrenaline or its hotkeys.
+
+Unofficial; not affiliated with AMD. Windows only.
+
+| Action | What it does | Key shows |
+|---|---|---|
+| Record | Starts or stops a recording | Red, with elapsed time, while recording |
+| Instant Replay On/Off | Switches instant replay on or off | Teal when on, grey and struck through when off |
+| Save Instant Replay | Saves the replay buffer as a clip | Grey when instant replay is off (pressing then shows an alert) |
+| Screenshot | Takes a screenshot | — |
+
+A key shows an alert (⚠) if Adrenaline's recording service isn't running or doesn't accept the command.
+
+## How it works
+
+Adrenaline's recording runs in `AMDRSServ.exe`. It has a hidden window, class `DVREventWindowClass`, title `AMD:DVR-CapturingWindow`. AMD's own command-line tool, `RSServCmd.exe` in the Adrenaline folder, sends it commands as `SendMessage(hwnd, WM_APP + n, 0, 0)`. This plugin sends the same messages. The service explicitly allows them from unelevated apps.
+
+| Command | Message |
+|---|---|
+| toggle instant replay | `0x80C8` |
+| save instant replay | `0x80C9` |
+| screenshot | `0x80CF` |
+| start / stop recording | `0x80D1` / `0x80D2` |
+| toggle mic / camera / streaming | `0x80CC` / `0x80CE` / `0x80CB` |
+| save in-game replay / instant GIF | `0x8108` / `0x8109` |
+
+There is no "toggle recording" message, so the Record key reads the status first, then sends start or stop.
+
+Live status comes from a 16 KB shared-memory block, `70c6e001-f46b-42a1-a379-4ef61aad863a`, that the service publishes for the Adrenaline UI:
+
+| Offset | Meaning |
+|---|---|
+| `+0x00` (u8) | 1 while recording |
+| `+0x02` (u8) | 1 while the capture pipeline runs (instant replay and/or recording) |
+| `+0x0C` (u32) | seconds since the recording started |
+| `+0x34` (u16 × 2) | capture width and height |
+
+The instant-replay setting is read from `HKCU\Software\AMD\DVR\InstantReplayEnabled`.
+
+Windows calls are made from Node with [koffi](https://koffi.dev). The AMD-specific code is all in [src/amd/dvr.ts](src/amd/dvr.ts).
+
+## Build and install (development)
+
+Needs Node.js 24 or later and the Stream Deck app (7.1 or later).
+
+```sh
+npm install
+npm run build                                                  # writes com.jstuff.adrenaline-deck.sdPlugin/bin/
+npx streamdeck link com.jstuff.adrenaline-deck.sdPlugin        # once; then restart the Stream Deck app
+```
+
+After that, `npm run watch` rebuilds and restarts the plugin on every change. `npm run pack` makes an installable `.streamDeckPlugin` file in `dist/`.
+
+To attach a debugger, add `"Debug": "enabled"` under `Nodejs` in the manifest. It's off by default because it opens a local inspector port.
+
+### Checking the AMD side without Stream Deck
+
+```sh
+npm run status                          # print what the plugin sees
+npm run status -- --watch               # print it every second
+npm run status -- send saveInstantReplay  # send any command in DvrCommand
+```
+
+### Icons
+
+All images come from `scripts/icons.mjs`, so they share one style: an 8 px line on a dark key, with white for ready, red for live (recording or instant replay armed) and grey for off. Edit the script and run `npm run icons` to regenerate them. The plugin icon has to be a PNG; the script renders it with headless Firefox when Firefox is installed.
+
+## If an Adrenaline update breaks it
+
+The message numbers and offsets were found on Adrenaline 26.20 (driver 32.0.32031) by reverse engineering, so AMD can change them. Symptoms: keys alert on every press, or never change state.
+
+- **Commands**: `RSServCmd.exe` builds its command table with code like `lea rdx, [L"save_ir"]` … `mov dword [slot], 0x80C9`. Find those pairs again to get the new numbers.
+- **Status**: if the section name changed, list named `Section` objects in `\Sessions\<n>\BaseNamedObjects` and look for a small (16 KB) GUID-named one. Snapshot it, toggle instant replay or start a recording, and diff.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+Not affiliated with or endorsed by AMD or Elgato. AMD, Radeon and Adrenaline are trademarks of Advanced Micro Devices, Inc.; Stream Deck is a trademark of Corsair Memory, Inc.

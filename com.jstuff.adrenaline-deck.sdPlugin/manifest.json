@@ -1,0 +1,101 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"UUID": "com.jstuff.adrenaline-deck",
+	"Name": "Adrenaline Deck",
+	"Version": "0.1.0.0",
+	"Author": "J Stuff",
+	"Description": "Control AMD Adrenaline recording and instant replay directly, without keyboard shortcuts. Unofficial; not affiliated with AMD.",
+	"Icon": "imgs/plugin/icon",
+	"Category": "Adrenaline Deck",
+	"CategoryIcon": "imgs/plugin/category",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24"
+	},
+	"Actions": [
+		{
+			"Name": "Record",
+			"UUID": "com.jstuff.adrenaline-deck.record",
+			"Icon": "imgs/actions/record/icon",
+			"Tooltip": "Start or stop recording. Shows the recording time.",
+			"Controllers": [
+				"Keypad"
+			],
+			"DisableAutomaticStates": true,
+			"States": [
+				{
+					"Image": "imgs/actions/record/key-idle",
+					"TitleAlignment": "bottom"
+				},
+				{
+					"Image": "imgs/actions/record/key-recording",
+					"TitleAlignment": "bottom"
+				}
+			]
+		},
+		{
+			"Name": "Instant Replay On/Off",
+			"UUID": "com.jstuff.adrenaline-deck.toggle-replay",
+			"Icon": "imgs/actions/toggle-replay/icon",
+			"Tooltip": "Switch instant replay on or off.",
+			"Controllers": [
+				"Keypad"
+			],
+			"DisableAutomaticStates": true,
+			"States": [
+				{
+					"Image": "imgs/actions/toggle-replay/key-off",
+					"Name": "Off"
+				},
+				{
+					"Image": "imgs/actions/toggle-replay/key-on",
+					"Name": "On"
+				}
+			]
+		},
+		{
+			"Name": "Save Instant Replay",
+			"UUID": "com.jstuff.adrenaline-deck.save-replay",
+			"Icon": "imgs/actions/save-replay/icon",
+			"Tooltip": "Save the instant replay buffer as a clip.",
+			"Controllers": [
+				"Keypad"
+			],
+			"DisableAutomaticStates": true,
+			"States": [
+				{
+					"Image": "imgs/actions/save-replay/key",
+					"Name": "Ready"
+				},
+				{
+					"Image": "imgs/actions/save-replay/key-disabled",
+					"Name": "Instant replay off"
+				}
+			]
+		},
+		{
+			"Name": "Screenshot",
+			"UUID": "com.jstuff.adrenaline-deck.screenshot",
+			"Icon": "imgs/actions/screenshot/icon",
+			"Tooltip": "Take a screenshot with Adrenaline.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/screenshot/key"
+				}
+			]
+		}
+	]
+}
