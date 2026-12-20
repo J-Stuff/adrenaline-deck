@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const imgs = join(root, "com.jstuff.adrenaline-deck.sdPlugin", "imgs");
 
-const WHITE = "#f2f2f5", RED = "#e5383b", GREY = "#6e6e78", DARK = "#18181c";
+const WHITE = "#ffffff", RED = "#e5383b", GREY = "#6e6e78", DARK = "#18181c";
 const W = 8;                       // line weight
 const g = (n) => +(n * 3.4).toFixed(2);   // glyphs are laid out on a 24-unit grid centred on (0,0)
 const R = g(9);                    // ring / arc radius: 30.6, so glyphs reach 34.6 from the centre
