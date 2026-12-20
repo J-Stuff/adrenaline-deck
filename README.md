@@ -13,22 +13,22 @@
   <img src="docs/keys/screenshot.svg" width="80" alt="Screenshot">
 </p>
 
-A Stream Deck plugin that controls AMD Adrenaline's recording directly. It doesn't press your Adrenaline hotkeys; it talks to AMD's recording service the same way Adrenaline's own UI does. Keys show live status, including changes you make from Adrenaline or its hotkeys.
+A Stream Deck plugin that controls AMD Adrenaline's recording by directly interfacing with the driver. Allowing for seemless and responsive use.
 
 Unofficial; not affiliated with AMD. Windows only.
 
 ## Actions
 
-| Action | Key | What it does |
+| Action | Key | Description |
 |---|---|---|
-| **Record** | <img src="docs/keys/record-idle.svg" width="64" alt="Idle">&nbsp;<img src="docs/keys/record-recording.svg" width="64" alt="Recording"> | Starts or stops a recording. While recording, the key turns red, the dot flashes and the time counts up, so a forgotten recording is hard to miss. |
+| **Record** | <img src="docs/keys/record-idle.svg" width="64" alt="Idle">&nbsp;<img src="docs/keys/record-recording.svg" width="64" alt="Recording"> | Toggle recording. |
 | **Instant Replay On/Off** | <img src="docs/keys/replay-on.svg" width="64" alt="On">&nbsp;<img src="docs/keys/replay-off.svg" width="64" alt="Off"> | Switches instant replay on (red) or off (grey). |
-| **Save Instant Replay** | <img src="docs/keys/save.svg" width="64" alt="Ready">&nbsp;<img src="docs/keys/save-off.svg" width="64" alt="Instant replay off"> | Saves the replay buffer as a clip. Struck through while instant replay is off; pressing it then shows an alert. |
-| **Screenshot** | <img src="docs/keys/screenshot.svg" width="64" alt="Screenshot"> | Takes a screenshot. |
+| **Save Instant Replay** | <img src="docs/keys/save.svg" width="64" alt="Ready">&nbsp;<img src="docs/keys/save-off.svg" width="64" alt="Instant replay off"> | Save replay; grey if replay recording is disabled. |
+| **Screenshot** | <img src="docs/keys/screenshot.svg" width="64" alt="Screenshot"> | Take screenshot. |
 
-Key images are transparent, so they sit on whatever key colour you set in Stream Deck. The previews above are shown on black.
+Key images are transparent and their backgrounds can be configured in the Stream Deck app.
 
-A key shows an alert (⚠) if Adrenaline's recording service isn't running or doesn't accept the command.
+Keys will fail with an alert (⚠) if Adrenaline's recording service isn't running or doesn't accept the command.
 
 ## How it works
 
@@ -40,7 +40,7 @@ flowchart LR
   G[("registry<br>instant replay setting")] --> P
 ```
 
-Adrenaline's recording runs in `AMDRSServ.exe`. It has a hidden window, class `DVREventWindowClass`, title `AMD:DVR-CapturingWindow`. AMD's own command-line tool, `RSServCmd.exe` in the Adrenaline folder, sends it commands as `SendMessage(hwnd, WM_APP + n, 0, 0)`. This plugin sends the same messages. The service explicitly allows them from unelevated apps.
+Adrenaline's recording runs in `AMDRSServ.exe`. It has a hidden window, class `DVREventWindowClass`, title `AMD:DVR-CapturingWindow`. AMD's own command-line tool, `RSServCmd.exe` in the Adrenaline folder, sends it commands as `SendMessage(hwnd, WM_APP + n, 0, 0)`. This plugin immitates these calls from within the Stream Deck app, so no 3rd party service/client required. AMD specifically allows for these calls from unelevated apps.
 
 | Command | Message |
 |---|---|
@@ -76,25 +76,25 @@ npm run build                                                  # writes com.jstu
 npx streamdeck link com.jstuff.adrenaline-deck.sdPlugin        # once; then restart the Stream Deck app
 ```
 
-After that, `npm run watch` rebuilds and restarts the plugin on every change. `npm run pack` makes an installable `.streamDeckPlugin` file in `dist/`.
+After that, `npm run watch` can rebuild and restart the plugin while making live changes. `npm run pack` makes an installable `.streamDeckPlugin` file in `dist/`.
 
-To attach a debugger, add `"Debug": "enabled"` under `Nodejs` in the manifest. It's off by default because it opens a local inspector port.
+To attach a debugger, add `"Debug": "enabled"` under `Nodejs` in the manifest (off by default).
 
-### Checking the AMD side without Stream Deck
+### Local AMD debugging (CLI)
 
 ```sh
 npm run status                          # print what the plugin sees
-npm run status -- --watch               # print it every second
-npm run status -- send saveInstantReplay  # send any command in DvrCommand
+npm run status -- --watch               # print status every second
+npm run status -- send saveInstantReplay  # send a command from DvrCommand
 ```
 
 ### Icons
 
-All images come from `scripts/icons.mjs`, so they share one style: an 8 px line, every symbol centred, white for ready, red for record and live states, grey for off. Key images have transparent backgrounds, so they sit on whatever key colour you choose in Stream Deck. The script also writes `src/actions/record-frames.ts`, the flashing recording frames the plugin draws at runtime. It also writes the README previews in `docs/keys/`, which show each key on black. Edit the script and run `npm run icons` to regenerate everything. The plugin icon has to be a PNG; the script renders it with headless Firefox when Firefox is installed.
+All images come from `scripts/icons.mjs`, so they share one style: an 8 px line, every symbol centred, white for ready, red for record and live states, grey for off. Key images have transparent backgrounds, so they sit on the configured background colour in the Steam Deck app (black by default). The script also writes `src/actions/record-frames.ts`, the flashing recording frames the plugin draws at runtime. It also writes the README previews in `docs/keys/`, which show each key on black. Edit the script and run `npm run icons` to regenerate everything. The plugin icon has to be a PNG; the script renders it with a healdess browser from the host OS (Chromium/Firefox).
 
-## If an Adrenaline update breaks it
+## Adrenaline breaking changes
 
-The message numbers and offsets were found on Adrenaline 26.20 (driver 32.0.32031) by reverse engineering, so AMD can change them. Symptoms: keys alert on every press, or never change state.
+The message numbers and offsets were found on Adrenaline 26.20 (driver 32.0.32031) by reverse engineering, AMD may change these in a future driver update.
 
 - **Commands**: `RSServCmd.exe` builds its command table with code like `lea rdx, [L"save_ir"]` … `mov dword [slot], 0x80C9`. Find those pairs again to get the new numbers.
 - **Status**: if the section name changed, list named `Section` objects in `\Sessions\<n>\BaseNamedObjects` and look for a small (16 KB) GUID-named one. Snapshot it, toggle instant replay or start a recording, and diff.
