@@ -92,6 +92,26 @@ npm run status -- send saveInstantReplay  # send a command from DvrCommand
 
 All images come from `scripts/icons.mjs`, so they share one style: an 8 px line, every symbol centred, white for ready, red for record and live states, grey for off. Key images have transparent backgrounds, so they sit on the configured background colour in the Steam Deck app (black by default). The script also writes `src/actions/record-frames.ts`, the flashing recording frames the plugin draws at runtime. It also writes the README previews in `docs/keys/`, which show each key on black. Edit the script and run `npm run icons` to regenerate everything. The plugin icon has to be a PNG; the script renders it with a healdess browser from the host OS (Chromium/Firefox).
 
+## Releasing
+
+The version lives in `package.json` (`X.Y.Z`). The manifest needs four numbers, so it gets `X.Y.Z.0`; `scripts/version.mjs` keeps the two in step. Don't edit either version by hand.
+
+1. Bump the version. This updates `package.json`, `package-lock.json` and the manifest, commits them as `Release vX.Y.Z` and tags `vX.Y.Z`:
+   ```sh
+   npm version patch    # or minor / major
+   git push --follow-tags
+   ```
+2. Publish a GitHub release for that tag (on GitHub, or `gh release create vX.Y.Z --generate-notes`).
+3. The [Release package](.github/workflows/release.yml) workflow builds the plugin from a clean checkout on Windows: it checks that the tag matches the version, then installs the locked dependencies, builds, validates and packs. It attaches `com.jstuff.adrenaline-deck.streamDeckPlugin` and its `.sha256` checksum to the release. That file is the one uploaded to the Elgato Marketplace.
+
+The workflow also records signed build provenance, so anyone can check that a release file was built by this workflow from the tagged commit:
+
+```sh
+gh attestation verify com.jstuff.adrenaline-deck.streamDeckPlugin --repo J-Stuff/adrenaline-deck
+```
+
+To try the build without releasing, run the workflow by hand from the Actions tab. The package is then kept as a workflow artifact instead.
+
 ## Adrenaline breaking changes
 
 The message numbers and offsets were found on Adrenaline 26.20 (driver 32.0.32031) by reverse engineering, AMD may change these in a future driver update.

@@ -8,7 +8,8 @@
     "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.jstuff.adrenaline-deck\"",
     "validate": "streamdeck validate com.jstuff.adrenaline-deck.sdPlugin",
     "pack": "streamdeck pack com.jstuff.adrenaline-deck.sdPlugin --output dist --force",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "version": "node scripts/version.mjs sync && git add com.jstuff.adrenaline-deck.sdPlugin/manifest.json"
   },
   "repository": {
     "type": "git",
