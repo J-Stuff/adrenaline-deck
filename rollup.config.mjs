@@ -1,7 +1,7 @@
 import commonjs from "@rollup/plugin-commonjs";
 import nodeResolve from "@rollup/plugin-node-resolve";
 import typescript from "@rollup/plugin-typescript";
-import { cpSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
 
 const sdPlugin = "com.jstuff.adrenaline-deck.sdPlugin";
 const isWatching = !!process.env.ROLLUP_WATCH;
@@ -9,14 +9,27 @@ const isWatching = !!process.env.ROLLUP_WATCH;
 /**
  * koffi loads a native .node binary at runtime, so it can't be bundled. Ship it (and its
  * Windows x64 binary package) next to plugin.js instead, where Node's resolver finds it.
+ * Skipped when the same versions are already there: while Stream Deck runs the plugin,
+ * Windows locks koffi.node, so deleting it would fail.
  */
 function copyKoffi() {
+	const pkgs = ["koffi", "@koromix/koffi-win32-x64"];
+	const version = (dir) => {
+		const file = `${dir}/package.json`;
+		return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).version : undefined;
+	};
 	return {
 		name: "copy-koffi",
 		writeBundle() {
 			const dest = `${sdPlugin}/bin/node_modules`;
-			rmSync(dest, { recursive: true, force: true });
-			for (const pkg of ["koffi", "@koromix/koffi-win32-x64"]) {
+			if (pkgs.every((pkg) => version(`${dest}/${pkg}`) === version(`node_modules/${pkg}`))) return;
+			try {
+				rmSync(dest, { recursive: true, force: true });
+			} catch (err) {
+				if (err.code !== "EPERM" && err.code !== "EBUSY") throw err;
+				this.error(`${dest} is locked because Stream Deck is running the plugin. Quit Stream Deck, then build again.`);
+			}
+			for (const pkg of pkgs) {
 				cpSync(`node_modules/${pkg}`, `${dest}/${pkg}`, { recursive: true });
 			}
 		},
